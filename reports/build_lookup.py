@@ -66,6 +66,10 @@ button:hover{border-color:var(--mut)}
 .board{margin-top:34px}
 .board h2{font:600 26px/1.1 Oswald,Impact,sans-serif;margin:0 0 4px}
 .bh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:46px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--up)}
+.tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:4px;background:var(--soft);color:var(--mut);margin-left:4px}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 .cols h3{font-size:15px;margin:0 0 6px}
 .li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%) 4.6em;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
@@ -84,8 +88,8 @@ button:hover{border-color:var(--mut)}
 <form class="search" id="f"><input id="q" list="names" placeholder="Search a player, e.g. Nikola Jokić" autocomplete="off" aria-label="Player name"><datalist id="names"></datalist><button type="submit">Look up</button></form>
 <section class="card" id="card"></section>
 <section class="board">
-<div class="bh"><div><h2>Biggest gaps by season</h2><span class="sub" style="margin:0">Click a name to open the player.</span></div>
-<select id="season" aria-label="Season"></select></div>
+<div class="bh"><div><h2>Biggest gaps by season</h2><span class="sub" style="margin:0">Market contracts only by default: rookie-scale pay is set by draft slot, not by teams. Click a name to open the player.</span></div>
+<div class="ctl"><label class="chk"><input type="checkbox" id="rookies"> Include rookie-scale deals</label><select id="season" aria-label="Season"></select></div></div>
 <div class="cols"><div><h3 class="pos">Most underpaid</h3><div id="under"></div></div><div><h3 class="neg">Most overpaid</h3><div id="over"></div></div></div>
 </section>
 <p class="note">Production value = what our salary model (gradient boosting, R² 0.72 on held-out seasons) says that season's stats are worth, put on that season's pay scale: a player at the 90th percentile of production is valued at the 90th-percentile salary. Each season is valued by a model that never saw it. Players with at least 250 minutes. Data: Basketball-Reference.com. Code: <a href="https://github.com/gervickas/nba-salary-performance">github.com/gervickas/nba-salary-performance</a>.</p>
@@ -113,7 +117,7 @@ function showPlayer(i) {
   const pct = x => (x / top * 100).toFixed(2) + "%";
   const rows = rs.slice().reverse().map(r => {
     const sur = r[6] - r[4], cls = sur >= 0 ? "pos" : "neg", lo = Math.min(r[4], r[6]), hi = Math.max(r[4], r[6]);
-    return `<div class="row"><div class="yr"><b>${seasonLabel(r[0])}</b><span>${esc(D.teams[r[2]] ?? "")}</span></div>
+    return `<div class="row"><div class="yr"><b>${seasonLabel(r[0])}</b><span>${esc(D.teams[r[2]] ?? "")}${r[3] === 1 ? '<i class="tag">rookie deal</i>' : ""}</span></div>
       <div class="track ${cls}"><div class="bar" style="left:${pct(lo)};width:calc(${pct(hi)} - ${pct(lo)});background:currentColor;opacity:.35"></div>
       <div class="dot sal" style="left:${pct(r[4])}" title="Salary"></div><div class="dot val" style="left:${pct(r[6])}" title="Production value"></div></div>
       <div class="num">${money(r[4])}</div><div class="num">${money(r[6])}</div><div class="num ${cls}">${signed(sur)}</div></div>`;
@@ -142,7 +146,8 @@ const seasons = [...new Set(D.rows.map(r => r[0]))].sort((a, b) => b - a);
 const sel = document.getElementById("season");
 sel.innerHTML = seasons.map(s => `<option value="${s}">${seasonLabel(s)}</option>`).join("");
 function showBoard() {
-  const s = +sel.value, rs = D.rows.filter(r => r[0] === s).map(r => ({r, sur: r[6] - r[4]}));
+  const s = +sel.value, withRookies = document.getElementById("rookies").checked;
+  const rs = D.rows.filter(r => r[0] === s && (withRookies || r[3] !== 1)).map(r => ({r, sur: r[6] - r[4]}));
   const max = Math.max(...rs.map(x => Math.abs(x.sur)));
   const list = (arr, cls) => arr.map(({r, sur}) => `<div class="li"><span><button data-p="${r[1]}">${esc(D.players[r[1]])}</button> <em>${esc(D.teams[r[2]] ?? "")}</em></span>
     <div class="lb" style="width:${(Math.abs(sur) / max * 100).toFixed(1)}%;background:var(--${cls})"></div><span class="num ${cls === "up" ? "pos" : "neg"}">${signed(sur)}</span></div>`).join("");
@@ -151,12 +156,13 @@ function showBoard() {
   document.getElementById("over").innerHTML = list(rs.slice(-8).reverse(), "down");
 }
 sel.addEventListener("change", showBoard);
+document.getElementById("rookies").addEventListener("change", showBoard);
 document.querySelector(".board").addEventListener("click", e => {
   const b = e.target.closest("button[data-p]"); if (!b) return;
   showPlayer(+b.dataset.p); card.scrollIntoView({behavior: "smooth", block: "start"});
 });
 showBoard();
-const first = D.rows.filter(r => r[0] === seasons[0]).sort((a, b) => (b[6] - b[4]) - (a[6] - a[4]))[0];
+const first = D.rows.filter(r => r[0] === seasons[0] && r[3] !== 1).sort((a, b) => (b[6] - b[4]) - (a[6] - a[4]))[0];
 showPlayer(first[1]);
 }
 </script>

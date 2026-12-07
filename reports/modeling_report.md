@@ -4,7 +4,7 @@ DS 325 · Modeling stage · Dec 2026
 
 **Team:** Gytis Gervickas · Vikramaditya Padir · Ray Zamloot · **Repo:** [github.com/gervickas/nba-salary-performance](https://github.com/gervickas/nba-salary-performance)
 
-**Answer so far:** NBA teams pay mainly for **role and track record** (minutes and 2-season VORP), not efficiency. **Rookie contracts** are the biggest source of underpaid production. Teams that collect surplus value **win more**: about 2–3 extra wins per 10% of the cap, beyond what payroll buys.
+**Answer so far:** NBA teams pay mainly for **role and track record** (minutes and 2-season VORP), not efficiency. **Rookie contracts** are the biggest source of underpaid production. Teams that collect surplus value **win more**, from the draft *and* from their own contract decisions: +1.9 wins per 10% of the cap in market-contract surplus, beyond what payroll buys.
 
 ## 1. Salary model
 
@@ -37,23 +37,27 @@ Errors are largest for the highest-paid players: star power, contract timing and
 | Early career (2nd round / undrafted) | 956 | +\$0.4M | 57% |
 | Veteran | 2,430 | −\$1.5M | 45% |
 
-**2025-26:** most underpaid Deni Avdija (+\$36M), Paolo Banchero (+\$31M), Payton Pritchard (+\$30M); most overpaid Khris Middleton (−\$29M), Trae Young (−\$27M), Paul George (−\$27M).
+**Rookie deals crowd the top.** Players in their 3rd and 4th seasons hold 55% of each season's top-25 surplus: breakout first-round picks still on the 4-year rookie scale, whose extensions only start in year 5. The surplus is real, but it is set by the league's rookie scale, not by anyone's pricing decision. **Check:** a year-4 player's production value predicts the salary he earns the next season (usually the extension) with rank correlation **0.86**, versus 0.36 for his rookie salary; for the 34 breakouts the median value was 25.1% of the cap and the median next salary 25.0%. The market agrees with our values as soon as it is allowed to pay.
+
+So over/underpaid rankings use **market contracts only** (veteran and early-career deals), with rookie bargains listed separately.
+
+**2025-26, market contracts:** most underpaid Deni Avdija (+\$36M), Payton Pritchard (+\$30M), Saddiq Bey (+\$23M); most overpaid Khris Middleton (−\$29M), Trae Young (−\$27M), Paul George (−\$27M). **Rookie-deal bargains:** Paolo Banchero (+\$31M), Amen Thompson (+\$28M), Cooper Flagg (+\$23M).
 
 <img src="figures/surplus_top_2026.png" width="58%">
 
 ## 3. Does surplus win games?
 
-330 team-seasons; traded players' pay and value split by games played; injured players' salaries count as cost with zero value.
+330 team-seasons; traded players' pay and value split by games played; injured players' salaries count as cost with zero value. Team surplus is split into **market contracts** (the front office's pricing decisions) and **rookie-scale deals** (the draft).
 
 | Model of win % | R² | Wins per +10% of cap |
 |---|---:|---|
-| Payroll only | 0.22 | +3.0 (payroll) |
-| Payroll + **pre-season surplus** | 0.30 | +2.4 (surplus), p < 0.001 |
-| Payroll + realized surplus | 0.47 | +3.7 (surplus) |
+| Payroll only | 0.22 | +3.0 payroll |
+| Payroll + **pre-season surplus** | 0.33 | **+1.9 market** (p < 0.001), +4.4 rookie (p < 0.001) |
+| Payroll + realized surplus | 0.47 | +3.7 market, +3.7 rookie |
 
 ![](figures/surplus_team_wins.png)
 
-Pre-season surplus uses only information known before games are played, so it is the fair test of front-office skill. Realized surplus is stronger but partly circular, since VORP and win shares are built from team results.
+Pre-season surplus uses only information known before games are played, so it is the fair test. Even with rookie deals separated out, teams that pay less than the market rate for production win more. Realized surplus is stronger but partly circular, since VORP and win shares are built from team results.
 
 ## Limitations
 
@@ -66,6 +70,6 @@ Pre-season surplus uses only information known before games are played, so it is
 
 - `notebooks/04_salary_model.ipynb`, `notebooks/05_surplus_value.ipynb`
 - `data/processed/player_values.csv` (every player-season), `team_values.csv`
-- **Player lookup tool:** `reports/salary_lookup.html` (search any player; season leaderboards)
+- **Player lookup tool:** `reports/salary_lookup.html` (search any player; season leaderboards, market contracts by default)
 
 _AI use: Claude AI (Anthropic) was used for setting up the GitHub repository and for code edits._
