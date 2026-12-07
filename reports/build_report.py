@@ -1,5 +1,9 @@
-"""Render reports/EDA_checkpoint_report.md to PDF (needs Google Chrome; run after the notebooks)."""
+"""Render report markdown in reports/ to PDF (needs Google Chrome; run after the notebooks).
+
+Usage:  python reports/build_report.py [report_name ...]   (default: both reports)
+"""
 import subprocess
+import sys
 from pathlib import Path
 
 import mistune
@@ -24,12 +28,12 @@ p:has(> strong:first-child) { break-after: avoid; }
 """
 
 
-def main():
-    md = (HERE / "EDA_checkpoint_report.md").read_text()
+def build(name):
+    md = (HERE / f"{name}.md").read_text()
     body = mistune.create_markdown(plugins=["table"], escape=False)(md)
-    html = HERE / "EDA_checkpoint_report.html"
+    html = HERE / f"{name}.html"
     html.write_text(f"<!doctype html><meta charset='utf-8'><style>{CSS}</style>{body}")
-    pdf = HERE / "EDA_checkpoint_report.pdf"
+    pdf = HERE / f"{name}.pdf"
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
                     f"--print-to-pdf={pdf}", html.as_uri()], check=True, capture_output=True)
     html.unlink()
@@ -37,4 +41,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    for name in sys.argv[1:] or ["EDA_checkpoint_report", "modeling_report"]:
+        build(name)
