@@ -81,3 +81,32 @@ def build_features(df):
 
     df["modeling_sample"] = (df["has_salary"] & (df["mp_total"] >= MIN_MINUTES)).astype(int)
     return df.sort_values(["season", "player_id"]).reset_index(drop=True)
+
+
+def add_model_columns(df):
+    """Columns the model needs that aren't in build_features (pick fill, position dummies)."""
+    df = df.copy()
+    df["pick_filled"] = df["pick_overall"].fillna(61)
+    for p in ["Guard", "Forward", "Center"]:
+        df[f"pos_{p}"] = (df["pos_group"] == p).astype(int)
+    for c in ["vorp", "ws", "bpm", "mp_total"]:
+        df[f"avg2_{c}"] = df[f"avg2_{c}"].fillna(df[f"prev_{c}"])
+    return df
+
+
+def production_view(df, features):
+    """Put season-t stats into the model's previous-season slots.
+
+    The market model maps last season's stats to this season's pay. Feeding it this
+    season's stats instead returns what the market would pay for this season's
+    production -- the player's production value.
+    """
+    out = df.copy()
+    for f in features:
+        if f.startswith("prev_"):
+            out[f] = df[f[5:]]
+        elif f.startswith("avg2_"):
+            base = f[5:]
+            out[f] = df[[base, f"prev_{base}"]].mean(axis=1)   # falls back to season t alone
+    out["years_experience"] = df["years_experience"] + 1
+    return out
